@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "CommunityItem": {
+      "title": "Community Item",
+      "description": "An item listed for sale or donation by a community member.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The name of the item."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the item."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the item (0 if it's a donation)."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["sale", "donation"],
+          "description": "Whether the item is for sale or donation."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the item's image."
+        },
+        "sellerId": {
+          "type": "string",
+          "description": "The UID of the user who listed the item."
+        },
+        "sellerName": {
+          "type": "string",
+          "description": "The name of the user who listed the item."
+        },
+        "contactInfo": {
+          "type": "object",
+          "properties": {
+            "phone": { "type": "string" },
+            "address": { "type": "string" }
+          },
+          "description": "Contact details for the seller."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the item was listed."
+        }
+      },
+      "required": ["title", "description", "price", "type", "sellerId", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Additional profile information for a user.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "location": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "isProfileComplete": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "isProfileComplete"]
+    }
+  },
+  "firestore": {
+    "/community_items/{itemId}": {
+      "schema": "CommunityItem",
+      "description": "Collection of items listed in the community marketplace."
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile information."
+    }
+  }
+}

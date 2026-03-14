@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: community_items
+    // Document ID: auto-generated
+    // Fields:
+    //   - title: string (required) - Item name
+    //   - description: string (required) - Item details
+    //   - price: number (required) - Price or 0 for donation
+    //   - type: string (required) - 'sale' or 'donation'
+    //   - imageUrl: string (optional) - Image URL
+    //   - sellerId: string (required) - UID of seller
+    //   - sellerName: string (optional) - Name of seller
+    //   - createdAt: timestamp (required) - Creation time
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "vardhinichettepelly@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidItem(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 100 &&
+             data.description is string && data.description.size() > 0 && data.description.size() < 1000 &&
+             data.price is number && data.price >= 0 &&
+             data.type in ['sale', 'donation'] &&
+             (data.imageUrl == null || (data.imageUrl is string && data.imageUrl.size() < 2000)) &&
+             data.sellerId == request.auth.uid &&
+             data.createdAt is timestamp &&
+             (!('contactInfo' in data) || (
+               data.contactInfo is map &&
+               (!('phone' in data.contactInfo) || (data.contactInfo.phone is string && data.contactInfo.phone.size() < 20)) &&
+               (!('address' in data.contactInfo) || (data.contactInfo.address is string && data.contactInfo.address.size() < 200))
+             ));
+    }
+
+    function isValidUser(data) {
+      return data.displayName is string && data.displayName.size() > 0 && data.displayName.size() < 100 &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() < 500)) &&
+             (!('location' in data) || (data.location is string && data.location.size() < 100)) &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() < 2000)) &&
+             data.isProfileComplete is bool;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /community_items/{itemId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidItem(request.resource.data);
+      allow update: if isAuthenticated() && isOwner(resource.data.sellerId) && isValidItem(request.resource.data);
+      allow delete: if isAuthenticated() && (isOwner(resource.data.sellerId) || isAdmin());
+    }
+
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+    
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}

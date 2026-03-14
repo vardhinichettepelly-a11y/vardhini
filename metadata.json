@@ -1,0 +1,5 @@
+{
+  "name": "Rethingo",
+  "description": "Give your unused items a second life. Scan any object to get creative DIY ideas, repurposing tips, and recycling guidance.",
+  "requestFramePermissions": ["camera"]
+}
