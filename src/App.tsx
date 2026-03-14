@@ -65,6 +65,17 @@ export default function App() {
     scannerRef.current?.openUpload();
   };
 
+  const handleSignIn = async () => {
+    try {
+      await signInWithGoogle();
+    } catch (error: any) {
+      if (error.code === 'auth/popup-closed-by-user') {
+        return;
+      }
+      console.error("Sign in error:", error);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <HowItWorks 
@@ -148,7 +159,7 @@ export default function App() {
               </div>
             ) : (
               <button 
-                onClick={signInWithGoogle}
+                onClick={handleSignIn}
                 className="px-5 py-2.5 bg-brand-950 text-white rounded-full text-sm font-medium hover:bg-brand-800 transition-all shadow-md hover:shadow-lg active:scale-95 flex items-center gap-2"
               >
                 <User size={16} />

@@ -145,7 +145,10 @@ export const Community: React.FC<{
     if (!auth.currentUser) {
       try {
         await signInWithGoogle();
-      } catch (error) {
+      } catch (error: any) {
+        if (error.code === 'auth/popup-closed-by-user') {
+          return;
+        }
         console.error("Sign in error:", error);
       }
       return;
